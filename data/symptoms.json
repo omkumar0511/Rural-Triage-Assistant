@@ -1,0 +1,430 @@
+{
+  "_comment": "Symptom knowledge base. Each entry maps regional-language keywords to a canonical symptom, a localized display name, a base risk weight, a danger-sign flag, and a category. Weights: 3=red danger sign, 2=high, 1=moderate. The web UI reads this file via GET /api/symptoms to build clickable symptom chips dynamically. Validate every threshold with a qualified clinician before real use.",
+  "categories": {
+    "cardio_resp": { "en": "Heart & Breathing", "gu": "હૃદય અને શ્વાસ", "hi": "हृदय और श्वास" },
+    "neuro": { "en": "Brain & Nerves", "gu": "મગજ અને ચેતા", "hi": "मस्तिष्क और तंत्रिका" },
+    "fever_infection": { "en": "Fever & Infection", "gu": "તાવ અને ચેપ", "hi": "बुखार और संक्रमण" },
+    "gastro": { "en": "Stomach & Digestion", "gu": "પેટ અને પાચન", "hi": "पेट और पाचन" },
+    "maternal": { "en": "Pregnancy & Newborn", "gu": "ગર્ભાવસ્થા અને નવજાત", "hi": "गर्भावस्था और नवजात" },
+    "trauma": { "en": "Injury & Bleeding", "gu": "ઈજા અને રક્તસ્રાવ", "hi": "चोट और रक्तस्राव" },
+    "general": { "en": "General", "gu": "સામાન્ય", "hi": "सामान्य" }
+  },
+  "symptoms": [
+    {
+      "id": "chest_pain",
+      "canonical_en": "chest pain",
+      "category": "cardio_resp",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Chest pain", "gu": "છાતીમાં દુખાવો", "hi": "छाती में दर्द" },
+      "keywords": {
+        "gu": ["છાતીમાં દુખાવો", "છાતી દુખે", "છાતીમાં દર્દ", "હૃદય", "છાતી ભારે"],
+        "hi": ["छाती में दर्द", "सीने में दर्द", "छाती दर्द", "दिल का दर्द"],
+        "en": ["chest pain", "chest tightness", "heart pain", "chest pressure"]
+      }
+    },
+    {
+      "id": "breathlessness",
+      "canonical_en": "difficulty breathing",
+      "category": "cardio_resp",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Difficulty breathing", "gu": "શ્વાસ લેવામાં તકલીફ", "hi": "सांस लेने में तकलीफ" },
+      "keywords": {
+        "gu": ["શ્વાસ લેવામાં તકલીફ", "શ્વાસ ચઢે", "દમ", "શ્વાસ ફૂલે", "શ્વાસ ટૂંકો"],
+        "hi": ["सांस लेने में तकलीफ", "सांस फूलना", "दम घुटना", "सांस चढ़ना"],
+        "en": ["difficulty breathing", "breathless", "shortness of breath", "fast breathing", "cannot breathe"]
+      }
+    },
+    {
+      "id": "palpitations",
+      "canonical_en": "palpitations / irregular heartbeat",
+      "category": "cardio_resp",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Palpitations", "gu": "ધબકારા વધવા", "hi": "धड़कन तेज होना" },
+      "keywords": {
+        "gu": ["ધબકારા", "હૃદય જોરથી ધબકે", "ધબકારા વધે"],
+        "hi": ["धड़कन", "दिल तेज धड़कना", "धड़कन अनियमित"],
+        "en": ["palpitations", "irregular heartbeat", "racing heart", "fluttering"]
+      }
+    },
+    {
+      "id": "wheezing",
+      "canonical_en": "wheezing / asthma attack",
+      "category": "cardio_resp",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Wheezing", "gu": "ઘરઘરાટી", "hi": "घरघराहट" },
+      "keywords": {
+        "gu": ["ઘરઘરાટી", "સીટી જેવો અવાજ", "દમનો હુમલો"],
+        "hi": ["घरघराहट", "सीटी की आवाज", "दमे का दौरा"],
+        "en": ["wheezing", "asthma", "whistling breath"]
+      }
+    },
+    {
+      "id": "unconscious",
+      "canonical_en": "unconscious / not responding",
+      "category": "neuro",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Unconscious", "gu": "બેભાન", "hi": "बेहोश" },
+      "keywords": {
+        "gu": ["બેભાન", "ભાન નથી", "જવાબ નથી આપતા", "બેહોશ"],
+        "hi": ["बेहोश", "होश नहीं", "जवाब नहीं दे रहा"],
+        "en": ["unconscious", "not responding", "fainted", "unresponsive", "passed out"]
+      }
+    },
+    {
+      "id": "convulsion",
+      "canonical_en": "convulsions / fits",
+      "category": "neuro",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Convulsions / fits", "gu": "આંચકી / તાણ", "hi": "दौरा / झटके" },
+      "keywords": {
+        "gu": ["તાણ", "ખેંચ", "ફિટ", "આંચકી"],
+        "hi": ["दौरा", "मिर्गी", "झटके", "ऐंठन"],
+        "en": ["convulsion", "seizure", "fits", "twitching"]
+      }
+    },
+    {
+      "id": "stroke_signs",
+      "canonical_en": "stroke signs (face droop / weak limb / slurred speech)",
+      "category": "neuro",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Stroke signs", "gu": "લકવાના ચિહ્નો", "hi": "लकवे के लक्षण" },
+      "keywords": {
+        "gu": ["મોઢું વાંકું", "એક બાજુ નબળી", "બોલવામાં તકલીફ", "લકવો"],
+        "hi": ["मुंह टेढ़ा", "एक तरफ कमजोरी", "बोलने में दिक्कत", "लकवा"],
+        "en": ["face droop", "slurred speech", "one side weak", "stroke", "arm weakness"]
+      }
+    },
+    {
+      "id": "severe_headache",
+      "canonical_en": "severe headache",
+      "category": "neuro",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Severe headache", "gu": "ભારે માથાનો દુખાવો", "hi": "तेज सिरदर्द" },
+      "keywords": {
+        "gu": ["માથું દુખે", "ભારે માથાનો દુખાવો", "માથાનો દુખાવો"],
+        "hi": ["सिरदर्द", "तेज सिरदर्द", "सिर दर्द"],
+        "en": ["headache", "severe headache", "migraine"]
+      }
+    },
+    {
+      "id": "dizziness",
+      "canonical_en": "dizziness / giddiness",
+      "category": "neuro",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Dizziness", "gu": "ચક્કર", "hi": "चक्कर" },
+      "keywords": {
+        "gu": ["ચક્કર", "માથું ફરે", "અંધારા આવે"],
+        "hi": ["चक्कर", "सिर घूमना", "आंखों के आगे अंधेरा"],
+        "en": ["dizziness", "giddiness", "lightheaded", "vertigo"]
+      }
+    },
+    {
+      "id": "confusion",
+      "canonical_en": "confusion / altered consciousness",
+      "category": "neuro",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Confusion", "gu": "ભ્રમ / મૂંઝવણ", "hi": "भ्रम / बेसुधी" },
+      "keywords": {
+        "gu": ["ભ્રમ", "ઓળખતા નથી", "ગૂંચવણ", "અસ્પષ્ટ વર્તન"],
+        "hi": ["भ्रम", "पहचान नहीं", "उलझन", "बेसुधी"],
+        "en": ["confusion", "disoriented", "not making sense", "altered"]
+      }
+    },
+    {
+      "id": "high_fever",
+      "canonical_en": "high fever",
+      "category": "fever_infection",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "High fever", "gu": "ખૂબ તાવ", "hi": "तेज बुखार" },
+      "keywords": {
+        "gu": ["ખૂબ તાવ", "તાવ", "શરીર ગરમ", "તાવ ચઢે"],
+        "hi": ["तेज बुखार", "बुखार", "ज्वर", "शरीर गरम"],
+        "en": ["high fever", "fever", "hot body", "temperature"]
+      }
+    },
+    {
+      "id": "chills_rigors",
+      "canonical_en": "chills / rigors",
+      "category": "fever_infection",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Chills / shivering", "gu": "ટાઢ ચઢવી", "hi": "ठंड लगना / कंपकंपी" },
+      "keywords": {
+        "gu": ["ટાઢ", "ધ્રુજારી", "કંપારી"],
+        "hi": ["ठंड लगना", "कंपकंपी", "थरथराना"],
+        "en": ["chills", "rigors", "shivering", "cold shivers"]
+      }
+    },
+    {
+      "id": "rash",
+      "canonical_en": "skin rash",
+      "category": "fever_infection",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Skin rash", "gu": "ચામડી પર ચકામા", "hi": "त्वचा पर चकत्ते" },
+      "keywords": {
+        "gu": ["ચકામા", "ફોલ્લી", "ચામડી લાલ", "ખંજવાળ"],
+        "hi": ["चकत्ते", "दाने", "त्वचा लाल", "खुजली"],
+        "en": ["rash", "skin spots", "red skin", "itching"]
+      }
+    },
+    {
+      "id": "neck_stiffness",
+      "canonical_en": "neck stiffness (meningitis sign)",
+      "category": "fever_infection",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Neck stiffness", "gu": "ગરદન અકડાવી", "hi": "गर्दन में अकड़न" },
+      "keywords": {
+        "gu": ["ગરદન અકડ", "ડોક જકડાઈ", "ગરદન વળતી નથી"],
+        "hi": ["गर्दन में अकड़न", "गर्दन जकड़ना"],
+        "en": ["neck stiffness", "stiff neck"]
+      }
+    },
+    {
+      "id": "dehydration",
+      "canonical_en": "dehydration / cannot drink",
+      "category": "gastro",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Dehydration", "gu": "પાણીની ઉણપ", "hi": "निर्जलीकरण" },
+      "keywords": {
+        "gu": ["પાણી નથી પી શકતા", "ડિહાઇડ્રેશન", "સૂકા હોઠ", "પેશાબ ઓછો"],
+        "hi": ["पानी नहीं पी पा रहा", "निर्जलीकरण", "पेशाब कम", "सूखे होंठ"],
+        "en": ["dehydration", "cannot drink", "dry mouth", "less urine"]
+      }
+    },
+    {
+      "id": "severe_diarrhea",
+      "canonical_en": "severe diarrhea / vomiting",
+      "category": "gastro",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Diarrhea / vomiting", "gu": "ઝાડા / ઉલટી", "hi": "दस्त / उल्टी" },
+      "keywords": {
+        "gu": ["ઝાડા", "ઉલટી", "વારંવાર ઝાડા", "ઓકારી"],
+        "hi": ["दस्त", "उल्टी", "बार बार दस्त", "कै"],
+        "en": ["diarrhea", "loose motion", "vomiting", "loose stools"]
+      }
+    },
+    {
+      "id": "abdominal_pain",
+      "canonical_en": "abdominal pain",
+      "category": "gastro",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Stomach pain", "gu": "પેટમાં દુખાવો", "hi": "पेट दर्द" },
+      "keywords": {
+        "gu": ["પેટમાં દુખાવો", "પેટ દુખે", "પેટમાં દર્દ"],
+        "hi": ["पेट दर्द", "पेट में दर्द", "पेट दुखना"],
+        "en": ["stomach pain", "abdominal pain", "belly pain"]
+      }
+    },
+    {
+      "id": "blood_in_stool",
+      "canonical_en": "blood in stool / vomit",
+      "category": "gastro",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Blood in stool / vomit", "gu": "ઝાડા-ઉલટીમાં લોહી", "hi": "मल/उल्टी में खून" },
+      "keywords": {
+        "gu": ["ઝાડામાં લોહી", "ઉલટીમાં લોહી", "કાળા ઝાડા"],
+        "hi": ["मल में खून", "उल्टी में खून", "काला मल"],
+        "en": ["blood in stool", "blood in vomit", "black stool", "bloody stool"]
+      }
+    },
+    {
+      "id": "jaundice",
+      "canonical_en": "jaundice (yellow eyes/skin)",
+      "category": "gastro",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Jaundice", "gu": "કમળો", "hi": "पीलिया" },
+      "keywords": {
+        "gu": ["કમળો", "આંખ પીળી", "ચામડી પીળી"],
+        "hi": ["पीलिया", "आंखें पीली", "त्वचा पीली"],
+        "en": ["jaundice", "yellow eyes", "yellow skin"]
+      }
+    },
+    {
+      "id": "severe_bleeding",
+      "canonical_en": "severe bleeding",
+      "category": "trauma",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Severe bleeding", "gu": "ભારે રક્તસ્રાવ", "hi": "भारी खून बहना" },
+      "keywords": {
+        "gu": ["ભારે રક્તસ્રાવ", "લોહી વહે", "લોહી બંધ નથી થતું"],
+        "hi": ["भारी खून बहना", "खून नहीं रुक रहा", "अधिक रक्तस्राव"],
+        "en": ["severe bleeding", "heavy bleeding", "blood loss", "bleeding heavily"]
+      }
+    },
+    {
+      "id": "major_injury",
+      "canonical_en": "major injury / fracture",
+      "category": "trauma",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Major injury / fracture", "gu": "મોટી ઈજા / હાડકું ભાંગવું", "hi": "गंभीर चोट / हड्डी टूटना" },
+      "keywords": {
+        "gu": ["હાડકું ભાંગ્યું", "મોટી ઈજા", "અકસ્માત", "ફ્રેક્ચર"],
+        "hi": ["हड्डी टूटना", "गंभीर चोट", "दुर्घटना", "फ्रैक्चर"],
+        "en": ["fracture", "broken bone", "major injury", "accident", "trauma"]
+      }
+    },
+    {
+      "id": "burn",
+      "canonical_en": "burn",
+      "category": "trauma",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Burn", "gu": "દાઝવું", "hi": "जलना" },
+      "keywords": {
+        "gu": ["દાઝ", "બળી ગયું", "દાઝી ગયા"],
+        "hi": ["जल गया", "जलन का घाव", "आग से जलना"],
+        "en": ["burn", "burnt", "scald"]
+      }
+    },
+    {
+      "id": "snake_bite",
+      "canonical_en": "snake / animal bite",
+      "category": "trauma",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Snake / animal bite", "gu": "સાપ / પ્રાણી કરડવું", "hi": "सांप / जानवर का काटना" },
+      "keywords": {
+        "gu": ["સાપ કરડ્યો", "કૂતરું કરડ્યું", "કરડ્યું", "ડંખ"],
+        "hi": ["सांप काटा", "कुत्ते ने काटा", "जानवर काटा", "डंक"],
+        "en": ["snake bite", "dog bite", "animal bite", "sting"]
+      }
+    },
+    {
+      "id": "pregnancy_danger",
+      "canonical_en": "pregnancy danger sign (bleeding/severe pain)",
+      "category": "maternal",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Pregnancy bleeding / pain", "gu": "ગર્ભાવસ્થામાં રક્તસ્રાવ / દુખાવો", "hi": "गर्भावस्था में खून / दर्द" },
+      "keywords": {
+        "gu": ["ગર્ભાવસ્થામાં રક્તસ્રાવ", "ગર્ભમાં દુખાવો", "ગર્ભ"],
+        "hi": ["गर्भावस्था में खून", "गर्भ में दर्द"],
+        "en": ["pregnancy bleeding", "labor pain", "pregnancy pain"]
+      }
+    },
+    {
+      "id": "reduced_fetal_movement",
+      "canonical_en": "reduced fetal movement",
+      "category": "maternal",
+      "weight": 2,
+      "danger": false,
+      "name": { "en": "Baby not moving", "gu": "ગર્ભ હલનચલન ઘટ્યું", "hi": "गर्भ में हलचल कम" },
+      "keywords": {
+        "gu": ["બાળક હલતું નથી", "ગર્ભ હલનચલન ઓછું"],
+        "hi": ["बच्चा हिल नहीं रहा", "गर्भ में हलचल कम"],
+        "en": ["baby not moving", "reduced fetal movement", "no kicks"]
+      }
+    },
+    {
+      "id": "newborn_not_feeding",
+      "canonical_en": "newborn not feeding / lethargic",
+      "category": "maternal",
+      "weight": 3,
+      "danger": true,
+      "name": { "en": "Newborn not feeding", "gu": "નવજાત દૂધ પીતું નથી", "hi": "नवजात दूध नहीं पी रहा" },
+      "keywords": {
+        "gu": ["બાળક દૂધ પીતું નથી", "નવજાત સુસ્ત", "બાળક રડતું નથી"],
+        "hi": ["नवजात दूध नहीं पी रहा", "बच्चा सुस्त", "बच्चा नहीं रो रहा"],
+        "en": ["newborn not feeding", "baby lethargic", "baby not crying"]
+      }
+    },
+    {
+      "id": "cough",
+      "canonical_en": "cough / cold",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Cough / cold", "gu": "ખાંસી / શરદી", "hi": "खांसी / जुकाम" },
+      "keywords": {
+        "gu": ["ખાંસી", "ઉધરસ", "શરદી"],
+        "hi": ["खांसी", "जुकाम", "सर्दी"],
+        "en": ["cough", "cold"]
+      }
+    },
+    {
+      "id": "sore_throat",
+      "canonical_en": "sore throat",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Sore throat", "gu": "ગળામાં દુખાવો", "hi": "गले में खराश" },
+      "keywords": {
+        "gu": ["ગળું દુખે", "ગળામાં દુખાવો", "ગળામાં ખરાશ"],
+        "hi": ["गले में खराश", "गला दर्द", "गले में दर्द"],
+        "en": ["sore throat", "throat pain"]
+      }
+    },
+    {
+      "id": "body_pain",
+      "canonical_en": "body ache / weakness",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Body ache / weakness", "gu": "શરીરનો દુખાવો / અશક્તિ", "hi": "बदन दर्द / कमजोरी" },
+      "keywords": {
+        "gu": ["શરીર દુખે", "અશક્તિ", "થાક"],
+        "hi": ["बदन दर्द", "कमजोरी", "थकान"],
+        "en": ["body pain", "weakness", "tiredness", "body ache"]
+      }
+    },
+    {
+      "id": "loss_of_appetite",
+      "canonical_en": "loss of appetite",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Loss of appetite", "gu": "ભૂખ ન લાગવી", "hi": "भूख न लगना" },
+      "keywords": {
+        "gu": ["ભૂખ નથી લાગતી", "ખાવાનું મન નથી"],
+        "hi": ["भूख नहीं लगती", "खाने का मन नहीं"],
+        "en": ["loss of appetite", "not eating", "no appetite"]
+      }
+    },
+    {
+      "id": "swelling",
+      "canonical_en": "swelling / edema",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Swelling", "gu": "સોજો", "hi": "सूजन" },
+      "keywords": {
+        "gu": ["સોજો", "પગમાં સોજો", "ફૂલી ગયું"],
+        "hi": ["सूजन", "पैरों में सूजन", "सूज गया"],
+        "en": ["swelling", "edema", "swollen legs"]
+      }
+    },
+    {
+      "id": "painful_urination",
+      "canonical_en": "painful / burning urination",
+      "category": "general",
+      "weight": 1,
+      "danger": false,
+      "name": { "en": "Burning urination", "gu": "પેશાબમાં બળતરા", "hi": "पेशाब में जलन" },
+      "keywords": {
+        "gu": ["પેશાબમાં બળતરા", "પેશાબ કરતાં દુખાવો"],
+        "hi": ["पेशाब में जलन", "पेशाब करते दर्द"],
+        "en": ["burning urination", "painful urination", "uti"]
+      }
+    }
+  ]
+}

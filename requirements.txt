@@ -1,0 +1,12 @@
+# Core app requires NOTHING beyond the Python standard library (3.8+).
+# It runs fully offline on low-end devices — this is intentional.
+
+# Optional, only if you want to run the test suite with pytest:
+# pytest>=7.0
+
+# --- Optional future upgrades (regional-language speech/NLP) ---
+# These are NOT needed for the working MVP; add them when you move beyond
+# keyword matching to real Gujarati speech-to-text / NLP:
+#   Bhashini API (Govt. of India)      - free Indic ASR/TTS/translation (HTTP)
+#   ai4bharat-transliteration           - Indic transliteration
+#   openai-whisper / faster-whisper     - offline speech-to-text

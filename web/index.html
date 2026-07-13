@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rural Triage Assistant</title>
+<style>
+  :root{
+    --brand:#0e7c86; --brand-dark:#0b5c63; --brand-soft:#e6f4f5;
+    --ink:#11242b; --muted:#5b6b72; --line:#d9e2e5; --bg:#f4f7f8; --card:#ffffff;
+    --red:#c62828; --red-soft:#fdeceb; --yellow:#e08a00; --yellow-soft:#fff6e6;
+    --green:#2e7d32; --green-soft:#e9f6ea; --shadow:0 1px 3px rgba(16,40,48,.08),0 6px 18px rgba(16,40,48,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,"Segoe UI","Noto Sans Gujarati","Noto Sans Devanagari","Nirmala UI",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent}
+
+  /* ---------- Header ---------- */
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+         box-shadow:var(--shadow);position:sticky;top:0;z-index:20}
+  .hwrap{max-width:900px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);
+        display:grid;place-items:center;flex:0 0 auto}
+  .logo svg{width:24px;height:24px}
+  .htxt{flex:1;min-width:0}
+  .htxt h1{font-size:1.08rem;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .htxt p{margin:1px 0 0;font-size:.74rem;opacity:.9}
+  .lang{position:relative}
+  .lang select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.15);color:#fff;
+        border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:8px 30px 8px 12px;
+        font-size:.85rem;font-weight:600;cursor:pointer}
+  .lang select option{color:#11242b}
+  .lang::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.8rem}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{max-width:900px;margin:0 auto;display:flex;gap:4px;padding:0 12px}
+  nav.tabs button{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;
+        color:rgba(255,255,255,.85);padding:10px 6px 12px;font-size:.9rem;font-weight:600;cursor:pointer}
+  nav.tabs button.active{color:#fff;border-bottom-color:#fff}
+  nav.tabs button:hover{color:#fff}
+
+  main{max-width:900px;margin:0 auto;padding:16px 16px 72px}
+  .view{display:none} .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- Banner ---------- */
+  #conn{display:none;padding:11px 14px;border-radius:10px;font-size:.85rem;margin-bottom:14px}
+  #conn.warn{display:block;background:var(--red-soft);color:var(--red);border:1px solid #f3b6b3}
+  #conn.ok{display:block;background:var(--green-soft);color:var(--green);border:1px solid #b6dfb8}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 12px;font-size:1rem;display:flex;align-items:center;gap:8px}
+  .card h2 .ic{width:26px;height:26px;border-radius:8px;background:var(--brand-soft);color:var(--brand);
+        display:grid;place-items:center;flex:0 0 auto}
+  .card h2 .ic svg{width:16px;height:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  @media(min-width:560px){.grid.g3{grid-template-columns:1fr 1fr 1fr}}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:0 0 4px}
+  .unit{font-weight:400;color:#9aa7ac}
+  input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;
+        font-size:1rem;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  textarea{resize:vertical;min-height:64px}
+
+  /* ---------- Symptom chips ---------- */
+  .chipcat{margin-top:10px}
+  .chipcat h4{margin:0 0 6px;font-size:.76rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:#fbfdfd;border-radius:20px;padding:6px 12px;font-size:.85rem;
+        cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;transition:.12s}
+  .chip:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+  .chip.danger .dot{background:var(--red)}
+
+  /* ---------- Buttons ---------- */
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .btn{border:0;border-radius:11px;padding:13px 18px;font-size:1rem;font-weight:700;cursor:pointer;
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+  .btn.primary{flex:1;min-width:150px;background:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-dark)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn.ghost:hover{background:var(--brand-soft)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .spinner{width:16px;height:16px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;
+        border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  #err{display:none;background:var(--red-soft);color:var(--red);border:1px solid #f3b6b3;
+        padding:11px 14px;border-radius:10px;margin-top:12px;font-size:.87rem}
+
+  /* ---------- Result ---------- */
+  #result{display:none;border-radius:14px;overflow:hidden;margin-top:16px;box-shadow:var(--shadow)}
+  #result .rhead{padding:16px;color:#fff;display:flex;align-items:center;gap:14px}
+  #result.RED .rhead{background:var(--red)} #result.YELLOW .rhead{background:var(--yellow)} #result.GREEN .rhead{background:var(--green)}
+  .rdial{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;
+        font-size:1.5rem;font-weight:800;flex:0 0 auto}
+  .rhead .rlabel{font-size:1.25rem;font-weight:800;margin:0}
+  .rhead .raction{font-size:.9rem;opacity:.95;margin-top:2px}
+  .rbody{background:#fff;padding:14px 16px}
+  .rbody h3{margin:0 0 8px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .reasons{margin:0;padding:0;list-style:none}
+  .reasons li{padding:8px 0;border-bottom:1px solid #f0f3f4;font-size:.9rem;display:flex;gap:9px;align-items:flex-start}
+  .reasons li:last-child{border-bottom:0}
+  .reasons li .tick{color:var(--brand);flex:0 0 auto;margin-top:2px}
+  .reasons li.dz{color:var(--red);font-weight:600}
+  .rfoot{display:flex;gap:10px;padding:12px 16px;background:#fafcfc;border-top:1px solid var(--line);flex-wrap:wrap}
+  .rfoot .btn{padding:9px 14px;font-size:.85rem;font-weight:600}
+  .disc{font-size:.76rem;color:var(--muted);margin:12px 4px 0;display:flex;gap:7px;align-items:flex-start}
+
+  /* ---------- History ---------- */
+  .hbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .hbar select{flex:1;min-width:120px}
+  .hitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f3}
+  .hitem:last-child{border-bottom:0}
+  .hitem .who{flex:1;min-width:0}
+  .hitem .who b{font-size:.95rem}
+  .hitem .who small{display:block;color:var(--muted);font-size:.76rem;margin-top:1px;
+        overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill{font-weight:800;padding:4px 11px;border-radius:20px;color:#fff;font-size:.74rem;white-space:nowrap}
+  .pill.RED{background:var(--red)} .pill.YELLOW{background:var(--yellow)} .pill.GREEN{background:var(--green)}
+  .empty{color:var(--muted);text-align:center;padding:26px 0;font-size:.9rem}
+
+  /* ---------- Dashboard ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{border-radius:13px;padding:14px;color:#fff;box-shadow:var(--shadow)}
+  .kpi .n{font-size:1.7rem;font-weight:800;line-height:1}
+  .kpi .k{font-size:.76rem;opacity:.95;margin-top:5px}
+  .kpi.total{background:linear-gradient(135deg,var(--brand),var(--brand-dark))}
+  .kpi.RED{background:var(--red)} .kpi.YELLOW{background:var(--yellow)} .kpi.GREEN{background:var(--green)}
+  .barrow{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:.8rem}
+  .barrow .lbl{width:74px;flex:0 0 auto;color:var(--muted)}
+  .bartrack{flex:1;height:16px;background:#eef2f3;border-radius:8px;overflow:hidden}
+  .barfill{height:100%;border-radius:8px}
+  .barrow .v{width:34px;text-align:right;font-weight:700}
+  .chart{width:100%;height:180px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .foot{max-width:900px;margin:0 auto;padding:6px 16px 30px;color:#9aa7ac;font-size:.72rem;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12h4l2 5 4-11 2 6h6"/>
+      </svg>
+    </div>
+    <div class="htxt">
+      <h1 id="t-title">Rural Triage Assistant</h1>
+      <p id="t-tagline">vitals + symptoms → risk flag</p>
+    </div>
+    <div class="lang">
+      <select id="langSel" aria-label="Language">
+        <option value="gu">ગુજરાતી</option>
+        <option value="hi">हिंदी</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="assess" class="active" id="t-tab-assess">Assess</button>
+    <button data-tab="history" id="t-tab-history">History</button>
+    <button data-tab="dash" id="t-tab-dash">Dashboard</button>
+  </nav>
+</header>
+
+<main>
+  <div id="conn"></div>
+
+  <!-- ============ ASSESS ============ -->
+  <section class="view active" id="view-assess">
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span id="t-sec-patient">Patient</span></h2>
+      <label id="t-l-name">Name (optional)</label>
+      <input id="pname" type="text">
+      <div class="grid" style="margin-top:10px">
+        <div><label id="t-l-age">Age <span class="unit">(years)</span></label><input id="age" type="number" min="0" step="1"></div>
+        <div><label id="t-l-sex">Sex</label>
+          <select id="sex"><option value="">—</option><option value="F" id="t-sex-f">Female</option><option value="M" id="t-sex-m">Male</option></select></div>
+        <div><label id="t-l-preg">Pregnant</label>
+          <select id="preg"><option value="false" id="t-no">No</option><option value="true" id="t-yes">Yes</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span id="t-sec-vitals">Vitals</span></h2>
+      <div class="grid g3">
+        <div><label id="t-l-temp">Temp <span class="unit">°C</span></label><input id="temp" type="number" step="0.1" placeholder="37.0"></div>
+        <div><label id="t-l-pulse">Pulse <span class="unit">bpm</span></label><input id="pulse" type="number" placeholder="80"></div>
+        <div><label id="t-l-resp">Resp <span class="unit">/min</span></label><input id="resp" type="number" placeholder="18"></div>
+        <div><label id="t-l-spo2">SpO₂ <span class="unit">%</span></label><input id="spo2" type="number" placeholder="98"></div>
+        <div><label id="t-l-bp">Systolic BP <span class="unit">mmHg</span></label><input id="bp" type="number" placeholder="120"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 3 2 4 2 7a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2c0-3 2-4 2-7a7 7 0 0 0-7-7z"/></svg></span><span id="t-sec-symp">Symptoms</span></h2>
+      <label id="t-l-symp">Describe in your language</label>
+      <textarea id="symptoms" rows="2"></textarea>
+      <p style="font-size:.78rem;color:var(--muted);margin:10px 0 2px" id="t-tapshint">Or tap common symptoms:</p>
+      <div id="chipwrap"><div class="empty" id="t-chip-loading">Loading…</div></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn primary" id="go">Assess</button>
+      <button class="btn ghost" id="sampleBtn">Sample</button>
+      <button class="btn ghost" id="clearBtn">Clear</button>
+    </div>
+
+    <div id="err"></div>
+
+    <div id="result">
+      <div class="rhead">
+        <div class="rdial" id="r-score">0</div>
+        <div><p class="rlabel" id="r-label"></p><div class="raction" id="r-action"></div></div>
+      </div>
+      <div class="rbody">
+        <h3 id="t-why">Why this result</h3>
+        <ul class="reasons" id="r-reasons"></ul>
+      </div>
+      <div class="rfoot">
+        <button class="btn ghost" id="speakBtn">🔊 <span id="t-speak">Speak</span></button>
+        <button class="btn ghost" id="newBtn">＋ <span id="t-new">New patient</span></button>
+      </div>
+    </div>
+    <p class="disc" id="disc"></p>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="view-history">
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 3"/></svg></span><span id="t-sec-history">Recent cases</span></h2>
+      <div class="hbar">
+        <select id="histFilter">
+          <option value="ALL" id="t-f-all">All bands</option>
+          <option value="RED" id="t-f-red">Red only</option>
+          <option value="YELLOW" id="t-f-yellow">Yellow only</option>
+          <option value="GREEN" id="t-f-green">Green only</option>
+        </select>
+        <button class="btn ghost" id="refreshHist" style="padding:9px 14px;font-size:.85rem">⟳ <span id="t-refresh">Refresh</span></button>
+      </div>
+      <div id="history"><div class="empty" id="t-hist-loading">Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" id="view-dash">
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi total"><div class="n" id="k-total">0</div><div class="k" id="t-k-total">Total cases</div></div>
+      <div class="kpi RED"><div class="n" id="k-red">0</div><div class="k" id="t-k-red">High risk</div></div>
+      <div class="kpi YELLOW"><div class="n" id="k-yellow">0</div><div class="k" id="t-k-yellow">Medium</div></div>
+      <div class="kpi GREEN"><div class="n" id="k-green">0</div><div class="k" id="t-k-green">Low risk</div></div>
+    </div>
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/></svg></span><span id="t-sec-breakdown">Risk breakdown</span></h2>
+      <div id="bars"></div>
+    </div>
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><span id="t-sec-trend">Cases over time</span></h2>
+      <svg class="chart" id="trend" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i><span id="t-lg-red">High</span></span>
+        <span><i style="background:var(--yellow)"></i><span id="t-lg-yellow">Medium</span></span>
+        <span><i style="background:var(--green)"></i><span id="t-lg-green">Low</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="foot" id="t-foot">Offline triage aid · not a diagnosis</div>
+
+<script>
+"use strict";
+/* ============================================================
+   FULL-UI LOCALIZATION. Picking a language re-labels the entire
+   interface (not just results) into that single language.
+   ============================================================ */
+const I18N = {
+  gu:{
+    _dir:"ltr", htmlLang:"gu", ttsLang:"gu-IN",
+    title:"ગ્રામ્ય ટ્રાયજ સહાયક", tagline:"વાઇટલ્સ + લક્ષણો → જોખમ ફ્લેગ",
+    tab_assess:"તપાસ", tab_history:"ઇતિહાસ", tab_dash:"ડેશબોર્ડ",
+    sec_patient:"દર્દી", sec_vitals:"વાઇટલ્સ", sec_symp:"લક્ષણો",
+    l_name:"નામ (વૈકલ્પિક)", l_age:"ઉંમર", u_years:"(વર્ષ)", l_sex:"જાતિ", sex_f:"સ્ત્રી", sex_m:"પુરુષ",
+    l_preg:"ગર્ભવતી", yes:"હા", no:"ના",
+    l_temp:"તાપમાન", l_pulse:"પલ્સ", l_resp:"શ્વાસ", l_spo2:"SpO₂", l_bp:"સિસ્ટોલિક BP",
+    l_symp:"તમારી ભાષામાં લખો", tapshint:"અથવા સામાન્ય લક્ષણો પર ટૅપ કરો:", chip_loading:"લોડ થઈ રહ્યું છે…",
+    assess:"તપાસો", sample:"નમૂનો", clear:"સાફ",
+    why:"આ પરિણામ શા માટે", speak:"બોલો", new:"નવો દર્દી", score:"સ્કોર",
+    sec_history:"તાજેતરના કેસ", f_all:"બધા બેન્ડ", f_red:"માત્ર લાલ", f_yellow:"માત્ર પીળા", f_green:"માત્ર લીલા",
+    refresh:"તાજું કરો", hist_loading:"લોડ થઈ રહ્યું છે…", hist_empty:"કોઈ કેસ નથી.", patient:"દર્દી",
+    k_total:"કુલ કેસ", k_red:"ઉચ્ચ જોખમ", k_yellow:"મધ્યમ", k_green:"ઓછું જોખમ",
+    sec_breakdown:"જોખમ વિભાજન", sec_trend:"સમય સાથે કેસ", lg_red:"ઉચ્ચ", lg_yellow:"મધ્યમ", lg_green:"ઓછું",
+    foot:"ઑફલાઇન ટ્રાયજ સહાય · નિદાન નથી",
+    conn_down:"બેકએન્ડ ચાલુ નથી. ટર્મિનલમાં <b>python server.py</b> ચલાવો, પછી <b>http://localhost:8000</b> ખોલો.",
+    err_net:"બેકએન્ડ સાથે જોડાણ નથી. server.py ચાલુ છે?", assessing:"તપાસ થઈ રહી છે…", years_short:"વ"
+  },
+  hi:{
+    _dir:"ltr", htmlLang:"hi", ttsLang:"hi-IN",
+    title:"ग्रामीण ट्रायज सहायक", tagline:"वाइटल्स + लक्षण → जोखिम फ्लैग",
+    tab_assess:"जांच", tab_history:"इतिहास", tab_dash:"डैशबोर्ड",
+    sec_patient:"मरीज", sec_vitals:"वाइटल्स", sec_symp:"लक्षण",
+    l_name:"नाम (वैकल्पिक)", l_age:"उम्र", u_years:"(वर्ष)", l_sex:"लिंग", sex_f:"महिला", sex_m:"पुरुष",
+    l_preg:"गर्भवती", yes:"हां", no:"नहीं",
+    l_temp:"तापमान", l_pulse:"पल्स", l_resp:"श्वास", l_spo2:"SpO₂", l_bp:"सिस्टोलिक BP",
+    l_symp:"अपनी भाषा में लिखें", tapshint:"या सामान्य लक्षण चुनें:", chip_loading:"लोड हो रहा है…",
+    assess:"जांचें", sample:"नमूना", clear:"साफ",
+    why:"यह परिणाम क्यों", speak:"बोलें", new:"नया मरीज", score:"स्कोर",
+    sec_history:"हाल के केस", f_all:"सभी बैंड", f_red:"केवल लाल", f_yellow:"केवल पीला", f_green:"केवल हरा",
+    refresh:"ताज़ा करें", hist_loading:"लोड हो रहा है…", hist_empty:"कोई केस नहीं.", patient:"मरीज",
+    k_total:"कुल केस", k_red:"उच्च जोखिम", k_yellow:"मध्यम", k_green:"कम जोखिम",
+    sec_breakdown:"जोखिम विभाजन", sec_trend:"समय के साथ केस", lg_red:"उच्च", lg_yellow:"मध्यम", lg_green:"कम",
+    foot:"ऑफलाइन ट्रायज सहायता · निदान नहीं",
+    conn_down:"बैकएंड चालू नहीं है। टर्मिनल में <b>python server.py</b> चलाएं, फिर <b>http://localhost:8000</b> खोलें।",
+    err_net:"बैकएंड से कनेक्शन नहीं। क्या server.py चल रहा है?", assessing:"जांच हो रही है…", years_short:"व"
+  },
+  en:{
+    _dir:"ltr", htmlLang:"en", ttsLang:"en-IN",
+    title:"Rural Triage Assistant", tagline:"vitals + symptoms → risk flag",
+    tab_assess:"Assess", tab_history:"History", tab_dash:"Dashboard",
+    sec_patient:"Patient", sec_vitals:"Vitals", sec_symp:"Symptoms",
+    l_name:"Name (optional)", l_age:"Age", u_years:"(years)", l_sex:"Sex", sex_f:"Female", sex_m:"Male",
+    l_preg:"Pregnant", yes:"Yes", no:"No",
+    l_temp:"Temp", l_pulse:"Pulse", l_resp:"Resp", l_spo2:"SpO₂", l_bp:"Systolic BP",
+    l_symp:"Describe in your language", tapshint:"Or tap common symptoms:", chip_loading:"Loading…",
+    assess:"Assess", sample:"Sample", clear:"Clear",
+    why:"Why this result", speak:"Speak", new:"New patient", score:"Score",
+    sec_history:"Recent cases", f_all:"All bands", f_red:"Red only", f_yellow:"Yellow only", f_green:"Green only",
+    refresh:"Refresh", hist_loading:"Loading…", hist_empty:"No cases yet.", patient:"Patient",
+    k_total:"Total cases", k_red:"High risk", k_yellow:"Medium", k_green:"Low risk",
+    sec_breakdown:"Risk breakdown", sec_trend:"Cases over time", lg_red:"High", lg_yellow:"Medium", lg_green:"Low",
+    foot:"Offline triage aid · not a diagnosis",
+    conn_down:"Backend not running. Run <b>python server.py</b> in a terminal, then open <b>http://localhost:8000</b>.",
+    err_net:"Cannot reach backend. Is server.py running?", assessing:"Assessing…", years_short:"y"
+  }
+};
+
+const API = (location.protocol === "file:") ? "http://localhost:8000" : "";
+let LANG = localStorage.getItem("triage_lang") || "gu";
+let KB = null;                 // symptom knowledge base from /api/symptoms
+const chosen = new Set();      // chip ids currently selected
+let lastResult = null;
+
+const $ = id => document.getElementById(id);
+const T = () => I18N[LANG];
+
+/* ---- element ⇄ i18n-key map (id : key) ---- */
+const TEXT = {
+  "t-title":"title","t-tagline":"tagline",
+  "t-tab-assess":"tab_assess","t-tab-history":"tab_history","t-tab-dash":"tab_dash",
+  "t-sec-patient":"sec_patient","t-sec-vitals":"sec_vitals","t-sec-symp":"sec_symp",
+  "t-l-name":"l_name","t-l-sex":"l_sex","t-sex-f":"sex_f","t-sex-m":"sex_m",
+  "t-l-preg":"l_preg","t-yes":"yes","t-no":"no",
+  "t-l-symp":"l_symp","t-tapshint":"tapshint","t-chip-loading":"chip_loading",
+  "t-why":"why","t-speak":"speak","t-new":"new",
+  "t-sec-history":"sec_history","t-f-all":"f_all","t-f-red":"f_red","t-f-yellow":"f_yellow","t-f-green":"f_green",
+  "t-refresh":"refresh","t-hist-loading":"hist_loading",
+  "t-k-total":"k_total","t-k-red":"k_red","t-k-yellow":"k_yellow","t-k-green":"k_green",
+  "t-sec-breakdown":"sec_breakdown","t-sec-trend":"sec_trend",
+  "t-lg-red":"lg_red","t-lg-yellow":"lg_yellow","t-lg-green":"lg_green","t-foot":"foot"
+};
+
+function applyLang(){
+  const t = T();
+  document.documentElement.lang = t.htmlLang;
+  for(const [id,key] of Object.entries(TEXT)){ const el=$(id); if(el) el.innerHTML = t[key]; }
+  // labels with embedded unit spans
+  $("t-l-age").innerHTML   = t.l_age  + ' <span class="unit">'+t.u_years+'</span>';
+  $("t-l-temp").innerHTML  = t.l_temp + ' <span class="unit">°C</span>';
+  $("t-l-pulse").innerHTML = t.l_pulse+ ' <span class="unit">bpm</span>';
+  $("t-l-resp").innerHTML  = t.l_resp + ' <span class="unit">/min</span>';
+  $("t-l-spo2").innerHTML  = t.l_spo2 + ' <span class="unit">%</span>';
+  $("t-l-bp").innerHTML    = t.l_bp   + ' <span class="unit">mmHg</span>';
+  $("go").textContent = t.assess;
+  $("sampleBtn").textContent = t.sample;
+  $("clearBtn").textContent = t.clear;
+  $("langSel").value = LANG;
+  if(KB) renderChips();          // re-render chips in the new language
+  // re-render any visible dynamic content
+  if($("view-history").classList.contains("active")) loadHistory();
+  if($("view-dash").classList.contains("active")) loadDashboard();
+  if(lastResult) renderResult(lastResult);
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const tab=b.dataset.tab;
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
+    $("view-assess").classList.toggle("active",tab==="assess");
+    $("view-history").classList.toggle("active",tab==="history");
+    $("view-dash").classList.toggle("active",tab==="dash");
+    if(tab==="history") loadHistory();
+    if(tab==="dash") loadDashboard();
+  });
+});
+
+/* ---------- Language selector ---------- */
+$("langSel").addEventListener("change", e=>{
+  LANG = e.target.value; localStorage.setItem("triage_lang",LANG); applyLang();
+});
+
+/* ---------- Backend health ---------- */
+async function checkBackend(){
+  const c=$("conn");
+  try{
+    const r=await fetch(API+"/api/health",{cache:"no-store"});
+    if(!r.ok) throw 0;
+    c.className=""; c.style.display="none";
+  }catch(e){ c.className="warn"; c.innerHTML=T().conn_down; }
+}
+
+/* ---------- Symptom chips (DYNAMIC from /api/symptoms) ---------- */
+async function loadKB(){
+  try{
+    const r=await fetch(API+"/api/symptoms",{cache:"no-store"});
+    KB=await r.json(); renderChips();
+  }catch(e){ $("chipwrap").innerHTML='<div class="empty">—</div>'; }
+}
+function renderChips(){
+  if(!KB) return;
+  const wrap=$("chipwrap"); wrap.innerHTML="";
+  const byCat={};
+  KB.symptoms.forEach(s=>{ (byCat[s.category]=byCat[s.category]||[]).push(s); });
+  Object.keys(byCat).forEach(cat=>{
+    const cdef=(KB.categories&&KB.categories[cat])||{};
+    const box=document.createElement("div"); box.className="chipcat";
+    const h=document.createElement("h4"); h.textContent=cdef[LANG]||cdef.en||cat; box.appendChild(h);
+    const cw=document.createElement("div"); cw.className="chips";
+    byCat[cat].forEach(s=>{
+      const c=document.createElement("button"); c.type="button";
+      c.className="chip"+(s.danger?" danger":"")+(chosen.has(s.id)?" on":"");
+      c.innerHTML='<span class="dot"></span>'+((s.name&&(s.name[LANG]||s.name.en))||s.canonical_en);
+      c.addEventListener("click",()=>toggleChip(s,c));
+      cw.appendChild(c);
+    });
+    box.appendChild(cw); wrap.appendChild(box);
+  });
+}
+function toggleChip(s,el){
+  const word=(s.example&&(s.example[LANG]||s.example.en))||s.canonical_en;
+  const ta=$("symptoms");
+  const parts = ta.value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(chosen.has(s.id)){
+    chosen.delete(s.id); el.classList.remove("on");
+    const i=parts.indexOf(word); if(i>-1) parts.splice(i,1);
+  }else{
+    chosen.add(s.id); el.classList.add("on");
+    if(!parts.includes(word)) parts.push(word);
+  }
+  ta.value = parts.join(", ");
+}
+
+/* ---------- Assess ---------- */
+function num(id){ const v=$(id).value; return v===""?null:Number(v); }
+function showErr(m){ const e=$("err"); e.textContent="⚠ "+m; e.style.display="block"; }
+function hideErr(){ $("err").style.display="none"; }
+
+$("go").addEventListener("click", runTriage);
+async function runTriage(){
+  hideErr();
+  const btn=$("go"); const orig=btn.textContent;
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> '+T().assessing;
+  const body={
+    lang:LANG, patient_name:$("pname").value||null, symptom_text:$("symptoms").value,
+    vitals:{ age_years:num("age"), temperature_c:num("temp"), pulse_bpm:num("pulse"),
+      resp_rate:num("resp"), systolic_bp:num("bp"), spo2:num("spo2"),
+      is_pregnant:$("preg").value==="true" }
+  };
+  try{
+    const r=await fetch(API+"/api/triage",{method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok||d.error){ showErr(d.error||("HTTP "+r.status)); return; }
+    lastResult=d; renderResult(d); speak(d);
+  }catch(e){ showErr(T().err_net+" ("+e.message+")"); }
+  finally{ btn.disabled=false; btn.textContent=orig; }
+}
+
+function renderResult(d){
+  const box=$("result"); box.className=d.risk; box.style.display="block";
+  $("r-score").textContent=d.total_points;
+  $("r-label").textContent=d.label;
+  $("r-action").textContent="➜ "+d.action;
+  const ul=$("r-reasons"); ul.innerHTML="";
+  d.reasons.forEach(x=>{
+    const li=document.createElement("li");
+    const danger=/DANGER/i.test(x); if(danger) li.className="dz";
+    li.innerHTML='<span class="tick">'+(danger?"⚠":"✓")+'</span><span>'+x+'</span>';
+    ul.appendChild(li);
+  });
+  $("disc").innerHTML='⚠ '+d.disclaimer;
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function speak(d){
+  if(window.speechSynthesis && d.spoken){
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(d.spoken); u.lang=T().ttsLang;
+    window.speechSynthesis.speak(u);
+  }
+}
+$("speakBtn").addEventListener("click",()=>{ if(lastResult) speak(lastResult); });
+$("newBtn").addEventListener("click",clearForm);
+$("clearBtn").addEventListener("click",clearForm);
+$("sampleBtn").addEventListener("click",fillSample);
+
+function fillSample(){
+  $("pname").value = LANG==="gu"?"રમેશભાઈ":LANG==="hi"?"रमेश":"Ramesh";
+  $("age").value=62; $("temp").value=38.6; $("pulse").value=118;
+  $("resp").value=26; $("spo2").value=91; $("bp").value=100; $("sex").value="M";
+  const w=(LANG==="gu")?"છાતીમાં દુખાવો, શ્વાસ ચઢે":(LANG==="hi")?"छाती में दर्द, सांस फूलना":"chest pain, breathless";
+  $("symptoms").value=w;
+}
+function clearForm(){
+  ["pname","age","temp","pulse","resp","spo2","bp","symptoms"].forEach(id=>$(id).value="");
+  $("preg").value="false"; $("sex").value="";
+  chosen.clear(); if(KB) renderChips();
+  $("result").style.display="none"; $("disc").textContent=""; lastResult=null; hideErr();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- History ---------- */
+$("refreshHist").addEventListener("click",loadHistory);
+$("histFilter").addEventListener("change",loadHistory);
+async function loadHistory(){
+  const box=$("history"); box.innerHTML='<div class="empty">'+T().hist_loading+'</div>';
+  try{
+    const r=await fetch(API+"/api/history?limit=200",{cache:"no-store"});
+    const d=await r.json();
+    let items=d.items||[];
+    const f=$("histFilter").value; if(f!=="ALL") items=items.filter(x=>x.risk===f);
+    if(!items.length){ box.innerHTML='<div class="empty">'+T().hist_empty+'</div>'; return; }
+    box.innerHTML="";
+    items.forEach(it=>{
+      const row=document.createElement("div"); row.className="hitem";
+      const name=it.patient_name||T().patient;
+      const age=it.age_years?(" · "+Math.round(it.age_years)+T().years_short):"";
+      const when=(it.created_at||"").replace("T"," ");
+      const sym=it.symptom_text?(" · "+it.symptom_text):"";
+      row.innerHTML='<div class="who"><b>'+esc(name)+age+'</b><small>'+esc(when+sym)+'</small></div>'+
+        '<span class="pill '+it.risk+'">'+it.risk+' · '+it.total_points+'</span>';
+      box.appendChild(row);
+    });
+  }catch(e){ box.innerHTML='<div class="empty">'+T().err_net+'</div>'; }
+}
+
+/* ---------- Dashboard ---------- */
+async function loadDashboard(){
+  try{
+    const [s,tr]=await Promise.all([
+      fetch(API+"/api/stats",{cache:"no-store"}).then(r=>r.json()),
+      fetch(API+"/api/trend?days=14",{cache:"no-store"}).then(r=>r.json())
+    ]);
+    $("k-total").textContent=s.total||0; $("k-red").textContent=s.RED||0;
+    $("k-yellow").textContent=s.YELLOW||0; $("k-green").textContent=s.GREEN||0;
+    renderBars(s); renderTrend((tr&&tr.days)||[]);
+  }catch(e){ /* backend down banner already shown */ }
+}
+function renderBars(s){
+  const total=Math.max(1,s.total||0);
+  const rows=[["RED",s.RED||0,"var(--red)"],["YELLOW",s.YELLOW||0,"var(--yellow)"],["GREEN",s.GREEN||0,"var(--green)"]];
+  const lbl={RED:T().lg_red,YELLOW:T().lg_yellow,GREEN:T().lg_green};
+  $("bars").innerHTML=rows.map(([k,v,c])=>
+    '<div class="barrow"><span class="lbl">'+lbl[k]+'</span>'+
+    '<span class="bartrack"><span class="barfill" style="width:'+(v/total*100)+'%;background:'+c+'"></span></span>'+
+    '<span class="v">'+v+'</span></div>').join("");
+}
+function renderTrend(days){
+  const svg=$("trend"); const W=600,H=180,pad=6;
+  if(!days.length){ svg.innerHTML='<text x="300" y="90" text-anchor="middle" fill="#9aa7ac" font-size="13">—</text>'; return; }
+  const max=Math.max(1,...days.map(d=>d.total));
+  const n=days.length, bw=(W-pad*2)/n, inner=bw*0.62, gap=(bw-inner)/2;
+  const colors={RED:"#c62828",YELLOW:"#e08a00",GREEN:"#2e7d32"};
+  let out="";
+  days.forEach((d,i)=>{
+    const x=pad+i*bw+gap; let y=H-14;
+    ["GREEN","YELLOW","RED"].forEach(k=>{           // stack low→high
+      const h=(d[k]||0)/max*(H-28);
+      if(h>0){ y-=h; out+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+inner.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+colors[k]+'" rx="1.5"/>'; }
+    });
+    const day=d.day.slice(5);                        // MM-DD
+    out+='<text x="'+(x+inner/2).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle" fill="#9aa7ac" font-size="9">'+day+'</text>';
+  });
+  svg.innerHTML=out;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- init ---------- */
+applyLang();
+checkBackend();
+loadKB();
+</script>
+</body>
+</html>
